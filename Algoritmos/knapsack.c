@@ -1,15 +1,25 @@
 #include <stdio.h>
 
-#define TAM_STRING 20
+typedef enum { Violao, Radio, Notebook} itens_disponiveis;
+
+int criar_matriz(int linhas, int colunas);
 
 int main() {
-    char nomes[][TAM_STRING] = {"Câmera Térmica", "Radar SAR", "Rádio SIP", "Sensor Gases", "Bateria Extra"};
-    int valores[] = {50, 60, 40, 20, 55};
-    int pesos[] = {200, 300, 150, 100, 250};
-    int capacidade = 500;
-    int n = sizeof(valores) / sizeof(int);
-    int quant_char_nomes = sizeof(nomes) / TAM_STRING;
+    int valoresItens[] = {1500, 3000, 2000};
+    int pesosItens[] = {1, 4, 3};
+    int capacidade = 4;
+    int nLinhas = sizeof(pesosItens) / sizeof(int);
+    int nColunas;
+    int *ptrMatriz;
 
-    printf("Quant char em Nomes: %d", quant_char_nomes);
+    // Calcular numero de colunas
+    nColunas = 
 
+    // Criar matriz
+    ptrMatriz = criar_matriz();
+
+    // Preencher campos da matriz
+
+
+    // Retornar o valor
 }
