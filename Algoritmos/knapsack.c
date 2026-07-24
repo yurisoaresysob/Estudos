@@ -56,6 +56,16 @@ int* criar_matriz(int linhas, int colunas) {
     return ptr_first;
 }
 
+int* criar_matriz2(int pesos[]) {
+    // Definir quantidade de linhas
+    // Criar lista de pesos ordenada
+    // Realizar o MDC
+    // Criar lista começando em peso mais baixo até mais alto com intervalo do MDC
+    // Definir quantidade de colunas a partir de lista
+    // Fazer matriz com malloc
+    // Retornar matriz para ponteiro    
+}
+
 
 int main() {
     int valoresItens[] = {1500, 3000, 2000};
