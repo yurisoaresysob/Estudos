@@ -21,23 +21,25 @@ int valor_celula(int i, int j, int *ptrMatriz){
 }
 
 
-int retornar_vantagem(int total_itens, int pesosItens[], int pesosColunas[],int *ptr) {
-    /* Retorna valor máximo que pode roubado */ 
+int retornar_vantagem(int total_itens, int pesosItens[], int pesosColunas[], int colunas, int valorItem[],int *ptr) {
+    /* Retorna valor máximo que pode roubado */
+    int *ptrInicioMatriz = ptr;
 
     for (int i = 0 ; i < total_itens ; i++) {
         for (int j = 0 ; j < colunas ; j++) {
+
             if (pesosItens[i] <= pesosColunas[j]) {
-                *ptr = pesosItens[i] + valor_celula(i - 1, j - pesosItens[i]);
+                *ptr = valorItem[i] + valor_celula(i - 1, j - pesosItens[i], ptrInicioMatriz);
                 ptr++;
                 continue;
             }
 
-            *ptr = valor_celula(i - 1, j);
+            *ptr = valor_celula(i - 1, j, ptrInicioMatriz);
             ptr++;
         }
     }
 
-    return *ptr--;
+    return *--ptr;
 }
 
 int* criar_matriz(int linhas, int colunas) {
@@ -75,7 +77,7 @@ int main() {
     ptrMatriz = criar_matriz(nLinhas, nColunas);
 
     // Obtem maior valor
-    maiorValor = retornar_vantagem(nLinhas, pesosItens, pesosColunas, nColunas, ptrMatriz);
+    maiorValor = retornar_vantagem(nLinhas, pesosItens, pesosColunas, nColunas, valoresItens, ptrMatriz);
 
     printf("O maior valor possível de ser roubado é: %d\n", maiorValor);
 }
