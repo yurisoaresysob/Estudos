@@ -3,7 +3,32 @@
 
 typedef enum { Violao, Radio, Notebook} itens_disponiveis;
 
-int* criar_matriz(int linhas, int colunas);
+typedef struct {
+    int nLinhas;
+    int nColunas;
+    int *pesosColunas;
+    int *ptrMatriz;                     // Aponta para início da Matriz
+} Matriz;
+
+
+typedef struct {
+    int nome;
+    int peso;
+    int valor;
+} Item;
+
+int* criar_matriz(int linhas, int pesosColunas[]);
+
+int extrair_pesos(Item *itens_disponiveis, int quantItens) {
+    int pesos[quantItens];
+
+    for (int i = 0 ; i < quantItens ; i++) {
+        pesos[i] = itens_disponiveis->peso;
+        itens_disponiveis++;
+    };
+
+    return pesos;
+};
 
 int valor_celula(int i, int j, int *ptrMatriz){
 /* Retorna o valor na célula de linha i e coluna j */
@@ -21,39 +46,51 @@ int valor_celula(int i, int j, int *ptrMatriz){
 }
 
 
-int retornar_vantagem(int total_itens, int pesosItens[], int pesosColunas[], int colunas, int valorItem[],int *ptr) {
+//int retornar_vantagem(int total_itens, int pesosItens[], int pesosColunas[], int colunas, int valorItem[],int *ptr) {
+int retornar_vantagem(Item itens_disponiveis[], Matriz *ptr) {
     /* Retorna valor máximo que pode roubado */
-    int *ptrInicioMatriz = ptr;
+    int *ptrMovel = ptr->ptrMatriz;
+    int total_itens = sizeof(itens_disponiveis) / sizeof(Item);
+    int pesosItens[] = extrair_pesos(itens_disponiveis, total_itens);
+    
 
     for (int i = 0 ; i < total_itens ; i++) {
-        for (int j = 0 ; j < colunas ; j++) {
+        for (int j = 0 ; j < ptr->nColunas ; j++) {
 
-            if (pesosItens[i] <= pesosColunas[j]) {
-                *ptr = valorItem[i] + valor_celula(i - 1, j - pesosItens[i], ptrInicioMatriz);
+            if (itens_disponiveis[i].peso <= ptr->pesosColunas[j]) {
+                *ptrMovel = itens_disponiveis[i].valor + valor_celula(i - 1, j - pesosItens[i], ptr->ptrMatriz);
                 ptr++;
                 continue;
             }
 
-            *ptr = valor_celula(i - 1, j, ptrInicioMatriz);
+            *ptrMovel = valor_celula(i - 1, j, ptr->ptrMatriz);
             ptr++;
         }
     }
 
-    return *--ptr;
+    return *--ptrMovel;
 }
 
-int* criar_matriz(int linhas, int colunas) {
+int* criar_matriz(int linhas, int pesosColunas[]) {
     // Separa no heap bytes necessários para a matriz
-    int *ptr = (int *)malloc(linhas * colunas * sizeof(int));
-    int *ptr_first = ptr;                                   // Armazena a primeira posição da matriz
+    int colunas = sizeof(pesosColunas) / sizeof(int);
+
+    Matriz ptr = {
+        .nColunas = colunas,
+        .nLinhas = linhas,
+        .pesosColunas = pesosColunas,
+        .ptrMatriz = (int*)malloc(linhas * colunas * sizeof(int))
+    };
+
+    int *ptrMovel = ptr.ptrMatriz;                                   // Armazena a primeira posição da matriz
 
     /* Zera a matriz: Inicialmente ela contém lixo */
     for (int i = 0 ; i < linhas * colunas ; i++) {
-        *ptr = 0;
-        ptr++;
+        *ptrMovel = 0;
+        ptrMovel++;
     }
 
-    return ptr_first;
+    return &ptr;
 }
 
 int* criar_matriz2(int pesos[]) {
@@ -68,26 +105,25 @@ int* criar_matriz2(int pesos[]) {
 
 
 int main() {
-    int valoresItens[] = {1500, 3000, 2000};
-    int pesosItens[] = {1, 4, 3};
-    int capacidade = 4;
+    Item violao = {Violao, 1, 1500};
+    Item radio = {Radio, 4, 3000};
+    Item notebook = {Notebook, 3, 2000};
+
+    Item itens_disponiveis[] = {violao, radio, notebook};
+
+    int quantItensDisponiveis = sizeof(itens_disponiveis) / sizeof(Item);
 
     /* Dados Matriz */
-    int nLinhas = sizeof(pesosItens) / sizeof(int);
-    int nColunas;
     int pesosColunas[] = {1,2,3,4};
-    int *ptrMatriz;
+    Matriz *ptrMatriz;
     
     int maiorValor;
 
-    // Calcular numero de colunas
-    nColunas = 4;
-
     // Criar matriz
-    ptrMatriz = criar_matriz(nLinhas, nColunas);
+    ptrMatriz = criar_matriz(quantItensDisponiveis, pesosColunas);
 
     // Obtem maior valor
-    maiorValor = retornar_vantagem(nLinhas, pesosItens, pesosColunas, nColunas, valoresItens, ptrMatriz);
+    maiorValor = retornar_vantagem(itens_disponiveis, ptrMatriz);
 
     printf("O maior valor possível de ser roubado é: %d\n", maiorValor);
 }
