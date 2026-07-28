@@ -17,18 +17,7 @@ typedef struct {
     int valor;
 } Item;
 
-int* criar_matriz(int linhas, int pesosColunas[]);
-
-int extrair_pesos(Item *itens_disponiveis, int quantItens) {
-    int pesos[quantItens];
-
-    for (int i = 0 ; i < quantItens ; i++) {
-        pesos[i] = itens_disponiveis->peso;
-        itens_disponiveis++;
-    };
-
-    return pesos;
-};
+Matriz* criar_matriz(int linhas, int pesosColunas[], int colunas);
 
 int valor_celula(int i, int j, int *ptrMatriz){
 /* Retorna o valor na célula de linha i e coluna j */
@@ -45,44 +34,42 @@ int valor_celula(int i, int j, int *ptrMatriz){
     }
 }
 
-
-//int retornar_vantagem(int total_itens, int pesosItens[], int pesosColunas[], int colunas, int valorItem[],int *ptr) {
-int retornar_vantagem(Item itens_disponiveis[], Matriz *ptr) {
+int retornar_vantagem(Item itens_disponiveis[], Matriz *ptr, int total_itens) {
     /* Retorna valor máximo que pode roubado */
     int *ptrMovel = ptr->ptrMatriz;
-    int total_itens = sizeof(itens_disponiveis) / sizeof(Item);
-    int pesosItens[] = extrair_pesos(itens_disponiveis, total_itens);
     
-
     for (int i = 0 ; i < total_itens ; i++) {
         for (int j = 0 ; j < ptr->nColunas ; j++) {
 
             if (itens_disponiveis[i].peso <= ptr->pesosColunas[j]) {
-                *ptrMovel = itens_disponiveis[i].valor + valor_celula(i - 1, j - pesosItens[i], ptr->ptrMatriz);
-                ptr++;
+                *ptrMovel = itens_disponiveis[i].valor + valor_celula(i - 1, j - itens_disponiveis[i].peso, ptr->ptrMatriz);
+                ptrMovel++;
                 continue;
             }
 
             *ptrMovel = valor_celula(i - 1, j, ptr->ptrMatriz);
-            ptr++;
+            ptrMovel++;
         }
     }
 
     return *--ptrMovel;
 }
 
-int* criar_matriz(int linhas, int pesosColunas[]) {
+Matriz* criar_matriz(int linhas, int pesosColunas[], int colunas) {
     // Separa no heap bytes necessários para a matriz
-    int colunas = sizeof(pesosColunas) / sizeof(int);
 
-    Matriz ptr = {
+    Matriz *ptr = (Matriz*) malloc(sizeof(Matriz));
+
+    // Aplicação do Compound Literal para atribuir todos os valores de Matriz para o ponteiro
+    *ptr = (Matriz) { 
         .nColunas = colunas,
         .nLinhas = linhas,
         .pesosColunas = pesosColunas,
         .ptrMatriz = (int*)malloc(linhas * colunas * sizeof(int))
     };
 
-    int *ptrMovel = ptr.ptrMatriz;                                   // Armazena a primeira posição da matriz
+
+    int *ptrMovel = ptr->ptrMatriz;                                   // Armazena a primeira posição da matriz
 
     /* Zera a matriz: Inicialmente ela contém lixo */
     for (int i = 0 ; i < linhas * colunas ; i++) {
@@ -90,7 +77,7 @@ int* criar_matriz(int linhas, int pesosColunas[]) {
         ptrMovel++;
     }
 
-    return &ptr;
+    return ptr;
 }
 
 int* criar_matriz2(int pesos[]) {
@@ -115,15 +102,17 @@ int main() {
 
     /* Dados Matriz */
     int pesosColunas[] = {1,2,3,4};
+    int quantColunas = sizeof(pesosColunas) / sizeof(int);
+
     Matriz *ptrMatriz;
     
     int maiorValor;
 
     // Criar matriz
-    ptrMatriz = criar_matriz(quantItensDisponiveis, pesosColunas);
+    ptrMatriz = criar_matriz(quantItensDisponiveis, pesosColunas, quantColunas);
 
     // Obtem maior valor
-    maiorValor = retornar_vantagem(itens_disponiveis, ptrMatriz);
+    maiorValor = retornar_vantagem(itens_disponiveis, ptrMatriz, quantItensDisponiveis);
 
     printf("O maior valor possível de ser roubado é: %d\n", maiorValor);
 }
